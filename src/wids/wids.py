@@ -271,10 +271,13 @@ class CacheLocalname:
         """Return a cache path keyed by the full URL or absolute local path."""
         parsed = urlparse(shard)
         if parsed.scheme in ("", "file"):
-            shard = os.path.abspath(parsed.path)
-            if os.path.dirname(shard) == os.path.abspath(self._cachedir):
-                return shard
-        digest = hashlib.sha256(shard.encode()).hexdigest()
+            path = os.path.abspath(parsed.path)
+            if os.path.dirname(path) == os.path.abspath(self._cachedir):
+                return path
+            source = os.fsencode(path)
+        else:
+            source = shard.encode("utf-8", errors="surrogateescape")
+        digest = hashlib.sha256(source).hexdigest()
         return os.path.join(self._cachedir, f"wids-{digest}.tar")
 
 

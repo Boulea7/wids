@@ -95,6 +95,8 @@ class TestShardListDataset:
         assert name((tmp_path / "train" / "0.tar").as_uri()) == train
         monkeypatch.chdir(tmp_path / "valid")
         assert name("0.tar") != train
+        legacy = os.fsdecode(b"caf\xff.tar")
+        assert name(legacy) == name(os.path.abspath(legacy))
         in_cache = tmp_path / "cache" / "0.tar"
         assert name(str(in_cache)) == str(in_cache)
 
